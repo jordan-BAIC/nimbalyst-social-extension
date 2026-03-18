@@ -1,0 +1,334 @@
+.tweet-viewer {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--nim-text);
+  height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.tweet-viewer-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 16px;
+  color: var(--nim-text-muted);
+  text-align: center;
+  gap: 8px;
+}
+
+.tweet-viewer-empty-icon {
+  font-size: 48px;
+  opacity: 0.4;
+}
+
+.tweet-viewer-error {
+  padding: 16px;
+  margin: 16px 0;
+  background: rgba(255, 59, 48, 0.1);
+  border: 1px solid rgba(255, 59, 48, 0.3);
+  border-radius: 12px;
+  color: var(--nim-text);
+}
+
+.tweet-viewer-error-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.tweet-viewer-error pre {
+  font-size: 12px;
+  color: var(--nim-text-muted);
+  white-space: pre-wrap;
+  margin: 4px 0 0;
+}
+
+/* Tweet Card */
+.tweet-card {
+  border: 1px solid var(--nim-border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 12px;
+  background: var(--nim-bg);
+  transition: background 0.15s ease;
+  cursor: pointer;
+}
+
+.tweet-card:hover {
+  background: var(--nim-bg-hover);
+}
+
+/* Header: avatar + author info */
+.tweet-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.tweet-card-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--nim-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.tweet-card-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tweet-card-author {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tweet-card-name {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--nim-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tweet-card-handle {
+  font-size: 13px;
+  color: var(--nim-text-muted);
+  line-height: 1.2;
+}
+
+.tweet-card-separator {
+  color: var(--nim-text-faint);
+  margin: 0 4px;
+}
+
+.tweet-card-timestamp {
+  font-size: 13px;
+  color: var(--nim-text-muted);
+}
+
+/* Content */
+.tweet-card-content {
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  margin-bottom: 12px;
+  color: var(--nim-text);
+}
+
+.tweet-content-hashtag {
+  color: var(--nim-primary);
+}
+
+.tweet-content-mention {
+  color: var(--nim-primary);
+}
+
+.tweet-content-url {
+  color: var(--nim-primary);
+  text-decoration: none;
+}
+
+.tweet-content-url:hover {
+  text-decoration: underline;
+}
+
+/* Metrics */
+.tweet-card-metrics {
+  display: flex;
+  gap: 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--nim-border);
+}
+
+.tweet-metric {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--nim-text-muted);
+}
+
+.tweet-metric-icon {
+  font-size: 16px;
+}
+
+/* X logo link */
+.tweet-card-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.tweet-card-x-link {
+  font-size: 12px;
+  color: var(--nim-text-faint);
+  text-decoration: none;
+}
+
+.tweet-card-x-link:hover {
+  color: var(--nim-text-muted);
+}
+
+/* Reply section */
+.tweet-reply-section {
+  margin-top: 10px;
+  padding-top: 8px;
+}
+
+.tweet-reply-box {
+  margin-top: 0;
+}
+
+.tweet-reply-input {
+  width: 100%;
+  background: var(--nim-bg-tertiary);
+  border: 1px solid var(--nim-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--nim-text);
+  resize: none;
+  overflow: hidden;
+  box-sizing: border-box;
+  line-height: 1.4;
+}
+
+.tweet-reply-input::placeholder {
+  color: var(--nim-text-faint);
+}
+
+.tweet-reply-input:focus {
+  outline: none;
+  border-color: var(--nim-primary);
+}
+
+.tweet-reply-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  padding: 0 2px;
+}
+
+.tweet-reply-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tweet-reply-count {
+  font-size: 12px;
+  color: var(--nim-text-faint);
+}
+
+.tweet-reply-count-over {
+  color: rgba(255, 59, 48, 0.9);
+  font-weight: 600;
+}
+
+.tweet-reply-clear {
+  background: none;
+  border: none;
+  color: var(--nim-text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.tweet-reply-clear:hover {
+  color: var(--nim-text);
+  background: var(--nim-bg-hover);
+}
+
+.tweet-reply-submit {
+  background: var(--nim-primary);
+  color: white;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.tweet-reply-submit:hover {
+  opacity: 0.9;
+}
+
+.tweet-reply-submit:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Reply media */
+.tweet-reply-media {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.tweet-reply-media-item {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--nim-border);
+}
+
+.tweet-reply-media-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tweet-reply-media-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  border: none;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tweet-reply-media-remove:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+/* Loading */
+.tweet-viewer-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 16px;
+  color: var(--nim-text-muted);
+}

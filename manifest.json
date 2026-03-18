@@ -1,0 +1,58 @@
+{
+  "id": "com.nimbalyst.tweet-viewer",
+  "name": "Tweet Viewer",
+  "version": "0.1.0",
+  "description": "View and manage collections of tweets in a beautiful card layout",
+  "main": "dist/index.js",
+  "styles": "dist/index.css",
+  "apiVersion": "1.0.0",
+  "permissions": {
+    "filesystem": true,
+    "ai": true,
+    "network": true
+  },
+  "contributions": {
+    "customEditors": [
+      {
+        "filePatterns": ["*.tweets.json"],
+        "displayName": "Tweet Viewer",
+        "component": "TweetViewerEditor"
+      }
+    ],
+    "newFileMenu": [
+      {
+        "extension": ".tweets.json",
+        "displayName": "Tweet Collection",
+        "icon": "forum",
+        "defaultContent": "{\n  \"$schema\": \"https://nimbalyst.com/schemas/tweets.schema.json\",\n  \"config\": {},\n  \"tweets\": [\n    {\n      \"url\": \"https://x.com/user/status/123\",\n      \"content\": \"Your tweet text here\",\n      \"author\": {\n        \"name\": \"Display Name\",\n        \"handle\": \"username\"\n      }\n    }\n  ]\n}"
+      }
+    ],
+    "fileIcons": {
+      "*.tweets.json": "forum"
+    },
+    "aiTools": [
+      "tweets.add_tweet",
+      "tweets.remove_tweet",
+      "tweets.list_tweets",
+      "tweets.search",
+      "tweets.draft_reply"
+    ],
+    "claudePlugin": {
+      "path": "claude-plugin",
+      "displayName": "Tweet Viewer",
+      "description": "Tools and context for working with .tweets.json files — search Twitter/X, curate tweet collections, and draft replies",
+      "enabledByDefault": true
+    },
+    "configuration": {
+      "title": "Tweet Viewer",
+      "properties": {
+        "apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Bearer token for Twitter/X API v2 (used for searching tweets)",
+          "scope": "user"
+        }
+      }
+    }
+  }
+}

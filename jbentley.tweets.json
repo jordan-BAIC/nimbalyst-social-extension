@@ -1,0 +1,326 @@
+{
+  "config": {},
+  "tweets": [
+    {
+      "url": "https://x.com/jbentley/status/2031839463005962313",
+      "content": "@Jason Without this, an open source or free app that wants to make any use of AI doesn't have any good options.\n\nIdeally, Apple/MSFT will have an always-loaded decent local model that applications can quickly put their LoRa adapter on for their specialized use case.",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T21:07:32.000Z",
+      "metrics": {
+        "likes": 0,
+        "retweets": 0,
+        "replies": 0,
+        "views": 191
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031838167058276770",
+      "content": "@jonnym1ller I want to see somebody run autoresearch ON autoresearch and find the most GPU efficient way of conducting AI research. In practice this would be discovering the best autoresearch prompt.",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T21:02:23.000Z",
+      "metrics": {
+        "likes": 0,
+        "retweets": 0,
+        "replies": 0,
+        "views": 6
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031837287974129893",
+      "content": "@melvynxdev It's unclear what Anthropic's true cost of inference is, but it is likely MUCH less than what they are charging for API usage.",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T20:58:53.000Z",
+      "metrics": {
+        "likes": 0,
+        "retweets": 0,
+        "replies": 0,
+        "views": 10
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031836903800963392",
+      "content": "@Polymarket Getting confused by DST is proof that they have the same intelligence as us",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T20:57:22.000Z",
+      "metrics": {
+        "likes": 2,
+        "retweets": 0,
+        "replies": 0,
+        "views": 56
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031836293051588732",
+      "content": "@ASMRGPT @RachelTobac All roads lead to ads",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T20:54:56.000Z",
+      "metrics": {
+        "likes": 0,
+        "retweets": 0,
+        "replies": 0,
+        "views": 3
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031811467339571482",
+      "content": "We aren't far from AI being able to build the next better version of itself, and when that happens the only bottleneck on AI progress will be GPUs",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T19:16:17.000Z",
+      "metrics": {
+        "likes": 0,
+        "retweets": 0,
+        "replies": 0,
+        "views": 15
+      },
+      "reply": "test"
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031809975669178585",
+      "content": "@souly9999 @LottoLabs I am using all the memory on my MacBook to keep 1000 chrome tabs open",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T19:10:22.000Z",
+      "metrics": {
+        "likes": 0,
+        "retweets": 0,
+        "replies": 0,
+        "views": 8
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031803247741260195",
+      "content": "@shiraeis Amazing, I had just been posting about this very topic. I bet there is some low hanging fruit just in identifying the best prompt for this task and how it prioritizes research.",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T18:43:37.000Z",
+      "metrics": {
+        "likes": 0,
+        "retweets": 0,
+        "replies": 0,
+        "views": 52
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031800962248012050",
+      "content": "@taylourdev @karpathy Thanks, let me know if you have any feedback",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T18:34:33.000Z",
+      "metrics": {
+        "likes": 0,
+        "retweets": 0,
+        "replies": 0,
+        "views": 23
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031784838177378405",
+      "content": "@Hangsiin Just this week @karpathy said that he got automated AI research to set a new record on his 'time-to-gpt2' benchmark. AI already can do more experiments quicker than a human, the remaining hurdle is if it can be more GPU-efficient in what experiments it runs.",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T17:30:28.000Z",
+      "metrics": {
+        "likes": 1,
+        "retweets": 0,
+        "replies": 0,
+        "views": 77
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031784385519685852",
+      "content": "@elliotarledge The main difference I have experienced is that codex is more powerful but less likely to faithfully follow my instructions. Creating a plan seems worthless because it doesn't follow it, but it is still more likely to deliver something that works in one shot.",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T17:28:40.000Z",
+      "metrics": {
+        "likes": 0,
+        "retweets": 0,
+        "replies": 1,
+        "views": 53
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031783850922176577",
+      "content": "@ElissaBeth Forcing their employees to use Kiro instead of Claude Code or Codex really screwed them",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T17:26:33.000Z",
+      "metrics": {
+        "likes": 1,
+        "retweets": 0,
+        "replies": 0,
+        "views": 25
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031777501018521802",
+      "content": "@bourneshao What model do you use? I've found Codex to be much worse about this compared to Claude Code",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T17:01:19.000Z",
+      "metrics": {
+        "likes": 1,
+        "retweets": 0,
+        "replies": 0,
+        "views": 79
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031777242171289852",
+      "content": "@bourneshao Thanks for the follow! Interested to hear what you mean by friction. Our goal is to make it easier to work with AI by adding an organization layer on top, we kept getting lost in terminal tabs.",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T17:00:17.000Z",
+      "metrics": {
+        "likes": 1,
+        "retweets": 0,
+        "replies": 0,
+        "views": 9
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031776895193530465",
+      "content": "@bourneshao I haven't had a great solution for this, but it helps to have more than one person test it. Other people may be interacting with it in completely unexpected ways.",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T16:58:55.000Z",
+      "metrics": {
+        "likes": 1,
+        "retweets": 0,
+        "replies": 0,
+        "views": 4
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031773080847061492",
+      "content": "@francip @Legendaryy It's a problem that it can't put the noise in one channel and the actual output in another. I also don't like that when I have threads with it they don't get separate sessions. Right now it works well as a personal agent but I was hoping to use it company wide and it gets",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T16:43:45.000Z",
+      "metrics": {
+        "likes": 2,
+        "retweets": 0,
+        "replies": 0,
+        "views": 62
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031772049815834895",
+      "content": "@Yuchenj_UW better session management for CC in Nimbalyst, even has a kanban where sessions auto-report their status https://t.co/qWXKs7KTC6",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T16:39:39.000Z",
+      "metrics": {
+        "likes": 2,
+        "retweets": 0,
+        "replies": 0,
+        "views": 108
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031771770697486653",
+      "content": "The age of the VSCode fork IDE is over. If you want something actually built for agentic workflows (with Claude Code and Cursor) it's time to check out Nimbalyst. https://t.co/aLJREre7XU",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T16:38:33.000Z",
+      "metrics": {
+        "likes": 1,
+        "retweets": 0,
+        "replies": 1,
+        "views": 199
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031770709337248115",
+      "content": "@karpathy @trongthangpham @maxbittker What would you want to see in this? I have an un-released version of this in Nimbalyst, right now it just lets you view the sessions as they go, but I want to add more view of the overall state/progress",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T16:34:20.000Z",
+      "metrics": {
+        "likes": 0,
+        "retweets": 0,
+        "replies": 0,
+        "views": 60
+      }
+    },
+    {
+      "url": "https://x.com/jbentley/status/2031769722279112814",
+      "content": "@karpathy @amit05prakash I have always been a 3-monitor guy, but since building Nimbalyst with proper AI session management I actually feel like I can do real work on just a laptop screen.",
+      "author": {
+        "name": "Jordan Bentley",
+        "handle": "jbentley",
+        "avatar": "https://pbs.twimg.com/profile_images/1932807191573958658/rFvupkVd_normal.jpg"
+      },
+      "timestamp": "2026-03-11T16:30:24.000Z",
+      "metrics": {
+        "likes": 2,
+        "retweets": 0,
+        "replies": 0,
+        "views": 188
+      }
+    }
+  ]
+}

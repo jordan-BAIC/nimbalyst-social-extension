@@ -1,0 +1,79 @@
+{
+  "config": {},
+  "tweets": [
+    {
+      "url": "https://x.com/elonmusk/status/1234567890",
+      "content": "The most entertaining outcome is the most likely 🚀",
+      "author": {
+        "name": "Elon Musk",
+        "handle": "elonmusk"
+      },
+      "timestamp": "2026-03-10T14:30:00Z",
+      "metrics": {
+        "likes": 245000,
+        "retweets": 38200,
+        "replies": 12400,
+        "views": 54000000
+      }
+    },
+    {
+      "url": "https://x.com/sama/status/9876543210",
+      "content": "intelligence is not zero-sum. AI making everyone smarter is the best possible outcome for humanity.\n\nwe should work toward that future with urgency and care.",
+      "author": {
+        "name": "Sam Altman",
+        "handle": "sama"
+      },
+      "timestamp": "2026-03-09T09:15:00Z",
+      "metrics": {
+        "likes": 89000,
+        "retweets": 14500,
+        "replies": 6700,
+        "views": 12000000
+      }
+    },
+    {
+      "url": "https://x.com/karpathy/status/1122334455",
+      "content": "Hot take: the best way to learn a new programming language is to build something you actually want to use. Tutorials are for orientation, projects are for learning.\n\n#programming #learning",
+      "author": {
+        "name": "Andrej Karpathy",
+        "handle": "karpathy"
+      },
+      "timestamp": "2026-03-08T18:45:00Z",
+      "metrics": {
+        "likes": 32000,
+        "retweets": 5100,
+        "replies": 890,
+        "views": 4200000
+      }
+    },
+    {
+      "url": "https://x.com/natfriedman/status/5566778899",
+      "content": "Underrated productivity tip: when you're stuck on a problem, explain it to someone (or something) out loud. The act of articulating the problem often reveals the solution.\n\nRubber duck debugging works because language forces precision.",
+      "author": {
+        "name": "Nat Friedman",
+        "handle": "natfriedman"
+      },
+      "timestamp": "2026-03-05T11:20:00Z",
+      "metrics": {
+        "likes": 8900,
+        "retweets": 1200,
+        "replies": 340
+      }
+    },
+    {
+      "url": "https://x.com/levelsio/status/6677889900",
+      "content": "shipped a new feature at 3am because the code was flowing and I couldn't stop\n\nthis is the way @buildinpublic",
+      "author": {
+        "name": "Pieter Levels",
+        "handle": "levelsio"
+      },
+      "timestamp": "2026-02-28T03:00:00Z",
+      "metrics": {
+        "likes": 4500,
+        "retweets": 320,
+        "replies": 210,
+        "views": 890000
+      }
+    }
+  ]
+}

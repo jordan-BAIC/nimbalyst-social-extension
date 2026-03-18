@@ -1,0 +1,10 @@
+{
+  "name": "nimbalyst-tweet-viewer",
+  "version": "0.1.0",
+  "description": "Tools and context for working with .tweets.json files — Twitter/X tweet collections with reply drafting",
+  "author": {
+    "name": "Nimbalyst",
+    "url": "https://nimbalyst.com"
+  },
+  "keywords": ["tweets", "twitter", "social-media"]
+}
