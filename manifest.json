@@ -1,8 +1,8 @@
 {
-  "id": "com.nimbalyst.tweet-viewer",
-  "name": "Tweet Viewer",
-  "version": "0.1.0",
-  "description": "View and manage collections of tweets in a beautiful card layout",
+  "id": "com.nimbalyst.social-plugin",
+  "name": "Social Plugin",
+  "version": "0.2.0",
+  "description": "View and manage collections of social media posts from Twitter/X, LinkedIn, and Reddit",
   "main": "dist/index.js",
   "styles": "dist/index.css",
   "apiVersion": "1.0.0",
@@ -14,45 +14,42 @@
   "contributions": {
     "customEditors": [
       {
-        "filePatterns": ["*.tweets.json"],
-        "displayName": "Tweet Viewer",
+        "filePatterns": ["*.social.json"],
+        "displayName": "Social Feed",
         "component": "TweetViewerEditor"
       }
     ],
     "newFileMenu": [
       {
-        "extension": ".tweets.json",
-        "displayName": "Tweet Collection",
+        "extension": ".social.json",
+        "displayName": "Social Feed Collection",
         "icon": "forum",
-        "defaultContent": "{\n  \"$schema\": \"https://nimbalyst.com/schemas/tweets.schema.json\",\n  \"config\": {},\n  \"tweets\": [\n    {\n      \"url\": \"https://x.com/user/status/123\",\n      \"content\": \"Your tweet text here\",\n      \"author\": {\n        \"name\": \"Display Name\",\n        \"handle\": \"username\"\n      }\n    }\n  ]\n}"
+        "defaultContent": "{\n  \"$schema\": \"https://nimbalyst.com/schemas/social.schema.json\",\n  \"config\": {},\n  \"posts\": [\n    {\n      \"url\": \"https://x.com/user/status/123\",\n      \"content\": \"Your post text here\",\n      \"platform\": \"twitter\",\n      \"author\": {\n        \"name\": \"Display Name\",\n        \"handle\": \"username\"\n      }\n    }\n  ]\n}"
       }
     ],
     "fileIcons": {
-      "*.tweets.json": "forum"
+      "*.social.json": "forum"
     },
     "aiTools": [
       "tweets.add_tweet",
       "tweets.remove_tweet",
       "tweets.list_tweets",
       "tweets.search",
+      "tweets.search_linkedin",
+      "tweets.search_reddit",
       "tweets.draft_reply"
     ],
     "claudePlugin": {
       "path": "claude-plugin",
-      "displayName": "Tweet Viewer",
-      "description": "Tools and context for working with .tweets.json files — search Twitter/X, curate tweet collections, and draft replies",
+      "displayName": "Social Plugin",
+      "description": "Tools and context for working with .social.json files — search Twitter/X, LinkedIn, and Reddit, curate post collections, and draft replies",
       "enabledByDefault": true
     },
-    "configuration": {
-      "title": "Tweet Viewer",
-      "properties": {
-        "apiKey": {
-          "type": "string",
-          "default": "",
-          "description": "Bearer token for Twitter/X API v2 (used for searching tweets)",
-          "scope": "user"
-        }
-      }
+    "settingsPanel": {
+      "component": "SocialPluginSettings",
+      "title": "Social Plugin",
+      "icon": "forum",
+      "order": 100
     }
   }
 }

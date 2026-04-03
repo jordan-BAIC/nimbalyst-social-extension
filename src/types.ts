@@ -11,9 +11,12 @@ export interface TweetMetrics {
   views?: number;
 }
 
+export type Platform = 'twitter' | 'linkedin' | 'reddit';
+
 export interface Tweet {
   url: string;
   content: string;
+  platform?: Platform;
   author?: TweetAuthor;
   timestamp?: string;
   metrics?: TweetMetrics;

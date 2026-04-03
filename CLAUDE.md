@@ -1,19 +1,20 @@
-# Tweet Viewer Extension
+# Social Plugin Extension
 
-Nimbalyst extension that renders `.tweets.json` files as a Twitter/X-style card feed with reply drafting.
+Nimbalyst extension that renders `.social.json` files as a social media card feed with reply drafting. Supports Twitter/X, LinkedIn, and Reddit posts.
 
-## .tweets.json File Format
+## .social.json File Format
 
-Files matching `*.tweets.json` are rendered by this extension. The schema is defined in `tweets.schema.json`.
+Files matching `*.social.json` are rendered by this extension. The schema is defined in `social.schema.json`.
 
 ```json
 {
-  "$schema": "https://nimbalyst.com/schemas/tweets.schema.json",
+  "$schema": "https://nimbalyst.com/schemas/social.schema.json",
   "config": {},
-  "tweets": [
+  "posts": [
     {
       "url": "https://x.com/user/status/123456",
-      "content": "The tweet text. Supports #hashtags, @mentions, and URLs.",
+      "content": "The post text. Supports #hashtags, @mentions, and URLs.",
+      "platform": "twitter",
       "author": {
         "name": "Display Name",
         "handle": "username",
@@ -32,18 +33,20 @@ Files matching `*.tweets.json` are rendered by this extension. The schema is def
 }
 ```
 
-**Required per tweet:** `url`, `content`
-**Optional:** `author`, `timestamp`, `metrics`, `media`, `reply`
+**Required per post:** `url`, `content`
+**Optional:** `platform` (twitter|linkedin|reddit), `author`, `timestamp`, `metrics`, `media`, `reply`
 
 ## Available AI Tools
 
-These tools are registered by the extension and available to agent sessions:
+All search tools use Apify and require an Apify API token configured in extension settings (`apifyToken`).
 
-- `tweets.search` — Search Twitter/X (requires API key in extension settings). Use `from:username` to search by user.
-- `tweets.add_tweet` — Add a tweet to the open `.tweets.json` file (params: `url`, `content`, `author_name`, `author_handle`, `author_avatar`, `timestamp`, `likes`, `retweets`, `replies`, `views`)
-- `tweets.remove_tweet` — Remove a tweet by `index` or `url`
-- `tweets.list_tweets` — List all tweets in the open file
-- `tweets.draft_reply` — Set a draft reply on a tweet by `index` or `url` (params: `reply`, `images`)
+- `tweets.search` — Search Twitter/X via Apify. Use `from:username` to search by user.
+- `tweets.search_linkedin` — Search LinkedIn posts via Apify.
+- `tweets.search_reddit` — Search Reddit posts via Apify.
+- `tweets.add_tweet` — Add a post to the open `.social.json` file (params: `url`, `content`, `platform`, `author_name`, `author_handle`, `author_avatar`, `timestamp`, `likes`, `retweets`, `replies`, `views`)
+- `tweets.remove_tweet` — Remove a post by `index` or `url`
+- `tweets.list_tweets` — List all posts in the open file
+- `tweets.draft_reply` — Set a draft reply on a post by `index` or `url` (params: `reply`, `images`)
 
 ## Building
 

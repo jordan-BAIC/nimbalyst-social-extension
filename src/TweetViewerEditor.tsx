@@ -2,13 +2,18 @@ import React, { useState, useEffect, useRef } from 'react';
 import type { EditorHostProps } from '@nimbalyst/extension-sdk';
 import type { TweetFile } from './types';
 import { TweetCard } from './TweetCard';
+import { setApifyToken } from './tokenStore';
 
 function parseTweetFile(raw: string): TweetFile {
   const parsed = JSON.parse(raw);
-  if (!parsed.tweets || !Array.isArray(parsed.tweets)) {
-    throw new Error('Invalid tweet file: missing "tweets" array');
+  // Support both "posts" (new) and "tweets" (legacy) keys
+  if (parsed.posts && Array.isArray(parsed.posts)) {
+    return { ...parsed, tweets: parsed.posts } as TweetFile;
   }
-  return parsed as TweetFile;
+  if (parsed.tweets && Array.isArray(parsed.tweets)) {
+    return parsed as TweetFile;
+  }
+  throw new Error('Invalid social file: missing "posts" array');
 }
 
 export function TweetViewerEditor({ host }: EditorHostProps) {
@@ -18,6 +23,13 @@ export function TweetViewerEditor({ host }: EditorHostProps) {
   const dataRef = useRef(data);
 
   useEffect(() => { dataRef.current = data; }, [data]);
+
+  // Load Apify token from secure storage into module cache
+  useEffect(() => {
+    host.storage.getSecret('apifyToken').then((token) => {
+      if (token) setApifyToken(token);
+    });
+  }, [host]);
 
   // Load content on mount
   useEffect(() => {
@@ -32,11 +44,13 @@ export function TweetViewerEditor({ host }: EditorHostProps) {
     });
   }, [host]);
 
-  // Handle save requests
+  // Handle save requests — serialize with "posts" key
   useEffect(() => {
     return host.onSaveRequested(async () => {
       if (dataRef.current) {
-        const content = JSON.stringify(dataRef.current, null, 2);
+        const { tweets, ...rest } = dataRef.current;
+        const output = { ...rest, posts: tweets };
+        const content = JSON.stringify(output, null, 2);
         await host.saveContent(content);
       }
     });
@@ -55,14 +69,14 @@ export function TweetViewerEditor({ host }: EditorHostProps) {
   }, [host]);
 
   if (isLoading) {
-    return <div className="tweet-viewer-loading">Loading tweets...</div>;
+    return <div className="tweet-viewer-loading">Loading posts...</div>;
   }
 
   if (error) {
     return (
       <div className="tweet-viewer">
         <div className="tweet-viewer-error">
-          <div className="tweet-viewer-error-title">Failed to parse tweet file</div>
+          <div className="tweet-viewer-error-title">Failed to parse social file</div>
           <pre>{error}</pre>
         </div>
       </div>
@@ -100,8 +114,8 @@ export function TweetViewerEditor({ host }: EditorHostProps) {
     return (
       <div className="tweet-viewer-empty">
         <div className="tweet-viewer-empty-icon">📭</div>
-        <div>No tweets yet</div>
-        <div style={{ fontSize: 13 }}>Add tweets to the JSON file or ask Claude to add some</div>
+        <div>No posts yet</div>
+        <div style={{ fontSize: 13 }}>Add posts to the JSON file or ask Claude to add some</div>
       </div>
     );
   }

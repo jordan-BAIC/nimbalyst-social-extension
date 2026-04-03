@@ -1,0 +1,103 @@
+{
+  "$schema": "https://nimbalyst.com/schemas/social.schema.json",
+  "config": {},
+  "posts": [
+    {
+      "url": "https://x.com/kaoooo089/status/2038674356411453696",
+      "content": "Claude Code、100ドルプランでこんなすぐに制限くるのは辛いな",
+      "platform": "twitter",
+      "author": {
+        "name": "かかお@エンジニア",
+        "handle": "kaoooo089"
+      },
+      "timestamp": "2026-03-30T17:46:57.000Z",
+      "metrics": {
+        "likes": 0,
+        "retweets": 0,
+        "replies": 0,
+        "views": 0
+      }
+    },
+    {
+      "url": "https://x.com/Aiszone_/status/2038674302401179835",
+      "content": "@BlackBondPtv \"la societe ne realise pas ce qui arrive\". venant du CEO qui vend le produit, ca sonne comme du marketing. mais quand tu utilises Claude Code au quotidien, tu comprends qu'il est en dessous de la realite. c'est deja la.",
+      "platform": "twitter",
+      "author": {
+        "name": "Aiszone",
+        "handle": "Aiszone_"
+      },
+      "timestamp": "2026-03-30T17:46:45.000Z",
+      "metrics": {
+        "likes": 0,
+        "retweets": 0,
+        "replies": 0,
+        "views": 0
+      }
+    },
+    {
+      "url": "https://www.linkedin.com/posts/drew-watters_dear-anthropic-claude-is-often-seen-as-activity-7443987311870095361-Q1P1",
+      "content": "Dear Anthropic \n\nClaude is often seen as the biggest, baddest AI in the programming niche. I tend to agree (for now). Claude code is amazing. \n\nJust one problem - the knowledge cutoff of August 2025, with the pace AI is moving… us straight up unacceptable. \n\nWould it be difficult to do a periodic cron scrape… gosh even weekly… even if it was just limited to API docs and recent models and their capabilities? Answer: no.. no it would not.\n\nIf Grok gets even a slight foothold in the programming space they will eat your lunch. They probably will regardless. And IMO, they should. \n\nPlease update your knowledge cutoff so your tech references are actually useful.\n\nSincerely, \nEveryone who uses Claude",
+      "platform": "linkedin",
+      "author": {
+        "name": "Andrew Watters",
+        "handle": "drew-watters",
+        "avatar": "https://media.licdn.com/dms/image/v2/D5603AQGPPL2eTJcjlg/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1724225990520?e=1776297600&v=beta&t=xFjBR3Khn3Dlu0Bk9D2wSACkt8WVn90_MAVoJB3yHmA"
+      },
+      "timestamp": "2026-03-29T11:47:57.746Z",
+      "metrics": {
+        "likes": 38,
+        "retweets": 1,
+        "replies": 50,
+        "views": 0
+      }
+    },
+    {
+      "url": "https://www.linkedin.com/posts/nqbao_claudecode-duckdb-dataanalysis-activity-7444413147744030722-sFIn",
+      "content": "If you use Claude Code to analyze CSVs, Parquet, or JSONL files — this one simple trick changed my workflow.\n\nClaude Code is great at analyzing data. But it needs to generate bash and Python to do it, and it gets frustrating reviewing every command.",
+      "platform": "linkedin",
+      "author": {
+        "name": "Bao Nguyen",
+        "handle": "nqbao"
+      },
+      "timestamp": "2026-03-30T16:00:04.930Z",
+      "metrics": {
+        "likes": 0,
+        "retweets": 0,
+        "replies": 0,
+        "views": 0
+      }
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeCode/comments/1s2ci4f/claude_code_can_now_dream/",
+      "content": "Claude Code can now /dream",
+      "platform": "reddit",
+      "author": {
+        "name": "alphastar777",
+        "handle": "alphastar777"
+      },
+      "timestamp": "2026-03-24T12:34:44.000Z",
+      "metrics": {
+        "likes": 2335,
+        "retweets": 0,
+        "replies": 343,
+        "views": 0
+      }
+    },
+    {
+      "url": "https://www.reddit.com/r/ClaudeCode/comments/1s2lye7/claude_code_limits_were_silently_reduced_and_its/",
+      "content": "Claude Code Limits Were Silently Reduced and It's MUCH Worse",
+      "platform": "reddit",
+      "author": {
+        "name": "_r0x",
+        "handle": "_r0x"
+      },
+      "timestamp": "2026-03-24T18:24:07.000Z",
+      "metrics": {
+        "likes": 937,
+        "retweets": 0,
+        "replies": 356,
+        "views": 0
+      }
+    }
+  ]
+}

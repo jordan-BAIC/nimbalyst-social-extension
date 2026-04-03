@@ -1,33 +1,157 @@
 import type { ExtensionAITool } from '@nimbalyst/extension-sdk';
+import { getApifyToken } from './tokenStore';
 
-async function searchTwitter(query: string, apiKey: string, maxResults: number) {
-  const params = new URLSearchParams({
-    query,
-    max_results: String(maxResults),
-    'tweet.fields': 'created_at,public_metrics,author_id',
-    expansions: 'author_id',
-    'user.fields': 'name,username,profile_image_url',
-  });
+// --- Apify helpers ---
 
-  const res = await fetch(
-    `https://api.twitter.com/2/tweets/search/recent?${params}`,
-    { headers: { Authorization: `Bearer ${apiKey}` } }
+async function runApifyActor(actorId: string, input: Record<string, any>, token: string): Promise<any[]> {
+  // Start actor run and wait for it to finish (up to 120s)
+  const runRes = await fetch(
+    `https://api.apify.com/v2/acts/${actorId}/runs?waitForFinish=120`,
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(input),
+    }
   );
 
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`Twitter API ${res.status}: ${body}`);
+  if (!runRes.ok) {
+    const body = await runRes.text();
+    throw new Error(`Apify actor ${actorId} failed to start: ${runRes.status} ${body}`);
   }
 
-  return res.json();
+  const run = await runRes.json();
+  const { data: runData } = run;
+
+  if (runData.status !== 'SUCCEEDED') {
+    throw new Error(`Apify actor ${actorId} run status: ${runData.status}`);
+  }
+
+  // Fetch results from dataset
+  const datasetRes = await fetch(
+    `https://api.apify.com/v2/datasets/${runData.defaultDatasetId}/items?format=json`,
+    { headers: { Authorization: `Bearer ${token}` } }
+  );
+
+  if (!datasetRes.ok) {
+    throw new Error(`Failed to fetch Apify results: ${datasetRes.status}`);
+  }
+
+  return datasetRes.json();
 }
+
+// --- Platform-specific search functions ---
+
+async function searchTwitterApify(query: string, token: string, maxResults: number) {
+  const items = await runApifyActor('apidojo~tweet-scraper', {
+    searchTerms: [query],
+    maxItems: maxResults,
+    addUserInfo: true,
+  }, token);
+
+  return items.map((item: any) => ({
+    url: item.url || `https://x.com/${item.author?.userName || 'i'}/status/${item.id}`,
+    content: item.text || item.full_text || item.contentText || '',
+    platform: 'twitter',
+    author: {
+      name: item.author?.name || item.user?.name || '',
+      handle: item.author?.userName || item.user?.screen_name || '',
+      avatar: item.author?.profileImageUrl || item.user?.profile_image_url_https || '',
+    },
+    timestamp: item.createdAt || item.created_at || '',
+    metrics: {
+      likes: item.likeCount ?? item.favoriteCount ?? item.favorites ?? 0,
+      retweets: item.retweetCount ?? item.retweets ?? 0,
+      replies: item.replyCount ?? item.replies ?? 0,
+      views: item.viewCount ?? item.views ?? 0,
+    },
+  }));
+}
+
+async function searchLinkedInApify(query: string, token: string, maxResults: number) {
+  const items = await runApifyActor('harvestapi~linkedin-post-search', {
+    searchQueries: [query],
+    limit: maxResults,
+  }, token);
+
+  return items.map((item: any) => {
+    // HarvestAPI output: linkedinUrl, content, author {name, linkedinUrl, position, avatar},
+    // postedAt {date}, engagement {likes, comments, shares}
+    const authorObj = item.author || {};
+    const authorUrl = authorObj.linkedinUrl || '';
+    const rawHandle = authorUrl
+      ? authorUrl.split('/in/')[1]?.replace(/\/$/, '') || authorObj.name || ''
+      : authorObj.name || '';
+    const handle = rawHandle.split('?')[0]; // strip LinkedIn URL params
+    const avatarRaw = authorObj.avatar || item.authorProfilePicture || '';
+    const avatar = typeof avatarRaw === 'object' ? avatarRaw.url || '' : avatarRaw;
+    const ts = item.postedAt?.date || item.timestamp?.date || item.postedAt || item.publishedAt || '';
+
+    return {
+      url: item.linkedinUrl || item.postUrl || item.url || '',
+      content: item.content || item.text || item.commentary || item.postText || '',
+      platform: 'linkedin',
+      author: {
+        name: authorObj.name || item.authorName || '',
+        handle,
+        avatar,
+      },
+      timestamp: typeof ts === 'string' ? ts : '',
+      metrics: {
+        likes: item.engagement?.likes ?? item.numLikes ?? 0,
+        retweets: item.engagement?.shares ?? item.numShares ?? 0,
+        replies: item.engagement?.comments ?? item.numComments ?? 0,
+        views: item.numViews ?? 0,
+      },
+    };
+  });
+}
+
+async function searchRedditApify(query: string, token: string, maxResults: number) {
+  const items = await runApifyActor('automation-lab~reddit-scraper', {
+    urls: [`https://www.reddit.com/search/?q=${encodeURIComponent(query)}`],
+    maxPostsPerSource: maxResults,
+    sort: 'relevance',
+  }, token);
+
+  return items.map((item: any) => {
+    const title = item.title || '';
+    const body = item.body || item.selftext || '';
+    const content = body ? `${title}\n\n${body}` : title;
+
+    return {
+      url: item.url || (item.permalink ? `https://www.reddit.com${item.permalink}` : ''),
+      content,
+      platform: 'reddit',
+      author: {
+        name: item.author || item.username || '',
+        handle: item.author || item.username || '',
+      },
+      timestamp: item.createdAt
+        ? (typeof item.createdAt === 'string' ? item.createdAt : new Date(item.createdAt).toISOString())
+        : item.created_utc
+          ? new Date(item.created_utc * 1000).toISOString()
+          : '',
+      metrics: {
+        likes: item.score ?? item.ups ?? 0,
+        retweets: 0,
+        replies: item.numComments ?? item.num_comments ?? 0,
+        views: 0,
+      },
+    };
+  });
+}
+
+// --- AI Tool definitions ---
 
 export const aiTools: ExtensionAITool[] = [
   {
     name: 'tweets.list_tweets',
-    description: 'List all tweets in the currently open .tweets.json file. Returns a summary of each tweet including author, content preview, and URL.',
+    description: 'List all posts in the currently open .social.json file. Returns a summary of each post including author, content preview, platform, and URL.',
     scope: 'editor',
-    editorFilePatterns: ['*.tweets.json'],
+    editorFilePatterns: ['*.social.json'],
     inputSchema: {
       type: 'object',
       properties: {},
@@ -39,13 +163,14 @@ export const aiTools: ExtensionAITool[] = [
       try {
         const content = await context.extensionContext.services.filesystem.readFile(context.activeFilePath);
         const data = JSON.parse(content);
-        const tweets = data.tweets || [];
+        const posts = data.posts || data.tweets || [];
         return {
           success: true,
           data: {
-            count: tweets.length,
-            tweets: tweets.map((t: any, i: number) => ({
+            count: posts.length,
+            posts: posts.map((t: any, i: number) => ({
               index: i,
+              platform: t.platform || 'twitter',
               author: t.author?.handle || t.author?.name || 'unknown',
               content: t.content?.slice(0, 100) + (t.content?.length > 100 ? '...' : ''),
               url: t.url,
@@ -59,21 +184,22 @@ export const aiTools: ExtensionAITool[] = [
   },
   {
     name: 'tweets.add_tweet',
-    description: 'Add a tweet to the currently open .tweets.json file. Provide at minimum a URL and content. Optionally include author info, timestamp, and metrics.',
+    description: 'Add a post to the currently open .social.json file. Provide at minimum a URL and content. Optionally include author info, timestamp, metrics, and platform (twitter, linkedin, reddit).',
     scope: 'editor',
-    editorFilePatterns: ['*.tweets.json'],
+    editorFilePatterns: ['*.social.json'],
     inputSchema: {
       type: 'object',
       properties: {
-        url: { type: 'string', description: 'The tweet URL (e.g. https://x.com/user/status/123)' },
-        content: { type: 'string', description: 'The tweet text content' },
+        url: { type: 'string', description: 'The post URL' },
+        content: { type: 'string', description: 'The post text content' },
+        platform: { type: 'string', description: 'Source platform: twitter, linkedin, or reddit', enum: ['twitter', 'linkedin', 'reddit'] },
         author_name: { type: 'string', description: 'Author display name' },
-        author_handle: { type: 'string', description: 'Author handle (without @)' },
+        author_handle: { type: 'string', description: 'Author handle/username (without @ or u/)' },
         author_avatar: { type: 'string', description: 'URL to author avatar image' },
         timestamp: { type: 'string', description: 'ISO 8601 timestamp' },
-        likes: { type: 'number', description: 'Number of likes' },
-        retweets: { type: 'number', description: 'Number of retweets' },
-        replies: { type: 'number', description: 'Number of replies' },
+        likes: { type: 'number', description: 'Number of likes/upvotes' },
+        retweets: { type: 'number', description: 'Number of retweets/shares' },
+        replies: { type: 'number', description: 'Number of replies/comments' },
         views: { type: 'number', description: 'Number of views' },
       },
       required: ['url', 'content'],
@@ -85,32 +211,36 @@ export const aiTools: ExtensionAITool[] = [
       try {
         const content = await context.extensionContext.services.filesystem.readFile(context.activeFilePath);
         const data = JSON.parse(content);
-        if (!data.tweets) data.tweets = [];
+        // Normalize to "posts" key
+        if (!data.posts) data.posts = data.tweets || [];
+        delete data.tweets;
 
-        const tweet: any = {
+        const post: any = {
           url: params.url,
           content: params.content,
         };
 
+        if (params.platform) post.platform = params.platform;
+
         if (params.author_name || params.author_handle) {
-          tweet.author = {
+          post.author = {
             name: params.author_name || params.author_handle,
             handle: params.author_handle || params.author_name,
             ...(params.author_avatar && { avatar: params.author_avatar }),
           };
         }
 
-        if (params.timestamp) tweet.timestamp = params.timestamp;
+        if (params.timestamp) post.timestamp = params.timestamp;
 
         if (params.likes != null || params.retweets != null || params.replies != null || params.views != null) {
-          tweet.metrics = {};
-          if (params.likes != null) tweet.metrics.likes = params.likes;
-          if (params.retweets != null) tweet.metrics.retweets = params.retweets;
-          if (params.replies != null) tweet.metrics.replies = params.replies;
-          if (params.views != null) tweet.metrics.views = params.views;
+          post.metrics = {};
+          if (params.likes != null) post.metrics.likes = params.likes;
+          if (params.retweets != null) post.metrics.retweets = params.retweets;
+          if (params.replies != null) post.metrics.replies = params.replies;
+          if (params.views != null) post.metrics.views = params.views;
         }
 
-        data.tweets.push(tweet);
+        data.posts.push(post);
 
         await context.extensionContext.services.filesystem.writeFile(
           context.activeFilePath,
@@ -119,8 +249,8 @@ export const aiTools: ExtensionAITool[] = [
 
         return {
           success: true,
-          message: `Added tweet from @${tweet.author?.handle || 'unknown'}`,
-          data: { index: data.tweets.length - 1, tweet },
+          message: `Added ${post.platform || 'twitter'} post from @${post.author?.handle || 'unknown'}`,
+          data: { index: data.posts.length - 1, post },
         };
       } catch (e) {
         return { success: false, error: `Failed to add tweet: ${(e as Error).message}` };
@@ -129,14 +259,14 @@ export const aiTools: ExtensionAITool[] = [
   },
   {
     name: 'tweets.remove_tweet',
-    description: 'Remove a tweet from the currently open .tweets.json file by index or URL.',
+    description: 'Remove a post from the currently open .social.json file by index or URL.',
     scope: 'editor',
-    editorFilePatterns: ['*.tweets.json'],
+    editorFilePatterns: ['*.social.json'],
     inputSchema: {
       type: 'object',
       properties: {
-        index: { type: 'number', description: 'Index of the tweet to remove (0-based)' },
-        url: { type: 'string', description: 'URL of the tweet to remove (removes first match)' },
+        index: { type: 'number', description: 'Index of the post to remove (0-based)' },
+        url: { type: 'string', description: 'URL of the post to remove (removes first match)' },
       },
     },
     handler: async (params, context) => {
@@ -144,30 +274,33 @@ export const aiTools: ExtensionAITool[] = [
         return { success: false, error: 'No tweet file is open' };
       }
       if (params.index == null && !params.url) {
-        return { success: false, error: 'Provide either index or url to identify the tweet to remove' };
+        return { success: false, error: 'Provide either index or url to identify the post to remove' };
       }
       try {
         const content = await context.extensionContext.services.filesystem.readFile(context.activeFilePath);
         const data = JSON.parse(content);
-        if (!data.tweets || !Array.isArray(data.tweets)) {
-          return { success: false, error: 'No tweets array in file' };
+        const posts = data.posts || data.tweets;
+        if (!posts || !Array.isArray(posts)) {
+          return { success: false, error: 'No posts array in file' };
         }
 
         let removeIndex: number;
         if (params.index != null) {
           removeIndex = params.index as number;
         } else {
-          removeIndex = data.tweets.findIndex((t: any) => t.url === params.url);
+          removeIndex = posts.findIndex((t: any) => t.url === params.url);
           if (removeIndex === -1) {
-            return { success: false, error: `No tweet found with URL: ${params.url}` };
+            return { success: false, error: `No post found with URL: ${params.url}` };
           }
         }
 
-        if (removeIndex < 0 || removeIndex >= data.tweets.length) {
-          return { success: false, error: `Index ${removeIndex} out of range (0-${data.tweets.length - 1})` };
+        if (removeIndex < 0 || removeIndex >= posts.length) {
+          return { success: false, error: `Index ${removeIndex} out of range (0-${posts.length - 1})` };
         }
 
-        const removed = data.tweets.splice(removeIndex, 1)[0];
+        const removed = posts.splice(removeIndex, 1)[0];
+        data.posts = posts;
+        delete data.tweets;
 
         await context.extensionContext.services.filesystem.writeFile(
           context.activeFilePath,
@@ -176,107 +309,117 @@ export const aiTools: ExtensionAITool[] = [
 
         return {
           success: true,
-          message: `Removed tweet at index ${removeIndex}`,
+          message: `Removed post at index ${removeIndex}`,
           data: { removed },
         };
       } catch (e) {
-        return { success: false, error: `Failed to remove tweet: ${(e as Error).message}` };
+        return { success: false, error: `Failed to remove post: ${(e as Error).message}` };
       }
     },
   },
   {
     name: 'tweets.search',
-    description: 'Search Twitter/X for recent tweets matching a query. Requires an API key configured in Tweet Viewer settings. Returns tweets with author info and metrics that can be added to a .tweets.json file using tweets.add_tweet.',
+    description: 'Search Twitter/X for recent tweets via Apify. Requires an Apify API token in extension settings. Returns tweets with author info and metrics that can be added to a .social.json file.',
     scope: 'global',
     inputSchema: {
       type: 'object',
       properties: {
-        query: { type: 'string', description: 'Search query (supports Twitter search operators like "from:user", "#hashtag", etc.)' },
-        max_results: { type: 'number', description: 'Number of results to return (10-100, default 10)' },
+        query: { type: 'string', description: 'Search query (supports "from:user", "#hashtag", etc.)' },
+        max_results: { type: 'number', description: 'Number of results (1-100, default 10)' },
       },
       required: ['query'],
     },
     handler: async (params, context) => {
-      const config = context.extensionContext.services.configuration;
-
-      // Try config service first, then try all config values to find the key
-      let apiKey = config?.get<string>('apiKey', '');
-
-      if (!apiKey) {
-        // Try reading all config to see what keys are available
-        const allConfig = config?.getAll?.() || {};
-        // The key might be stored with a prefixed name
-        apiKey = (allConfig as any)?.apiKey || (allConfig as any)?.['apiKey'] || '';
-
-        if (!apiKey) {
-          return {
-            success: false,
-            error: `No Twitter API key configured. Set your Bearer token in Tweet Viewer extension settings. (config service available: ${!!config}, keys found: ${JSON.stringify(Object.keys(allConfig))})`,
-          };
-        }
+      const token = getApifyToken();
+      if (!token) {
+        return { success: false, error: 'No Apify API token configured. Set your token in Tweet Viewer extension settings (apifyToken).' };
       }
 
-      const maxResults = Math.min(100, Math.max(10, (params.max_results as number) || 10));
+      const maxResults = Math.min(100, Math.max(1, (params.max_results as number) || 10));
 
       try {
-        const result = await searchTwitter(params.query as string, apiKey, maxResults);
-
-        if (!result.data || result.data.length === 0) {
+        const tweets = await searchTwitterApify(params.query as string, token, maxResults);
+        if (tweets.length === 0) {
           return { success: true, message: 'No tweets found', data: { tweets: [] } };
         }
-
-        // Build user lookup map from includes
-        const users: Record<string, any> = {};
-        if (result.includes?.users) {
-          for (const u of result.includes.users) {
-            users[u.id] = u;
-          }
-        }
-
-        const tweets = result.data.map((t: any) => {
-          const author = users[t.author_id];
-          return {
-            url: `https://x.com/${author?.username || 'i'}/status/${t.id}`,
-            content: t.text,
-            author: author
-              ? {
-                  name: author.name,
-                  handle: author.username,
-                  avatar: author.profile_image_url,
-                }
-              : undefined,
-            timestamp: t.created_at,
-            metrics: t.public_metrics
-              ? {
-                  likes: t.public_metrics.like_count,
-                  retweets: t.public_metrics.retweet_count,
-                  replies: t.public_metrics.reply_count,
-                  views: t.public_metrics.impression_count,
-                }
-              : undefined,
-          };
-        });
-
-        return {
-          success: true,
-          message: `Found ${tweets.length} tweets`,
-          data: { tweets },
-        };
+        return { success: true, message: `Found ${tweets.length} tweets`, data: { tweets } };
       } catch (e) {
         return { success: false, error: `Twitter search failed: ${(e as Error).message}` };
       }
     },
   },
   {
-    name: 'tweets.draft_reply',
-    description: 'Set or update the draft reply for a tweet in the currently open .tweets.json file. The reply text and optional images will appear in the reply box on the tweet card. Identify the tweet by index or URL.',
-    scope: 'editor',
-    editorFilePatterns: ['*.tweets.json'],
+    name: 'tweets.search_linkedin',
+    description: 'Search LinkedIn for recent posts via Apify. Requires an Apify API token in extension settings. Returns posts with author info and metrics that can be added to a .social.json file.',
+    scope: 'global',
     inputSchema: {
       type: 'object',
       properties: {
-        index: { type: 'number', description: 'Index of the tweet to reply to (0-based)' },
-        url: { type: 'string', description: 'URL of the tweet to reply to' },
+        query: { type: 'string', description: 'Search query for LinkedIn posts' },
+        max_results: { type: 'number', description: 'Number of results (1-100, default 10)' },
+      },
+      required: ['query'],
+    },
+    handler: async (params, context) => {
+      const token = getApifyToken();
+      if (!token) {
+        return { success: false, error: 'No Apify API token configured. Set your token in Tweet Viewer extension settings (apifyToken).' };
+      }
+
+      const maxResults = Math.min(100, Math.max(1, (params.max_results as number) || 10));
+
+      try {
+        const posts = await searchLinkedInApify(params.query as string, token, maxResults);
+        if (posts.length === 0) {
+          return { success: true, message: 'No LinkedIn posts found', data: { tweets: [] } };
+        }
+        return { success: true, message: `Found ${posts.length} LinkedIn posts`, data: { tweets: posts } };
+      } catch (e) {
+        return { success: false, error: `LinkedIn search failed: ${(e as Error).message}` };
+      }
+    },
+  },
+  {
+    name: 'tweets.search_reddit',
+    description: 'Search Reddit for posts via Apify. Requires an Apify API token in extension settings. Returns posts with author info and metrics that can be added to a .social.json file.',
+    scope: 'global',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Search query for Reddit posts' },
+        max_results: { type: 'number', description: 'Number of results (1-100, default 10)' },
+      },
+      required: ['query'],
+    },
+    handler: async (params, context) => {
+      const token = getApifyToken();
+      if (!token) {
+        return { success: false, error: 'No Apify API token configured. Set your token in Tweet Viewer extension settings (apifyToken).' };
+      }
+
+      const maxResults = Math.min(100, Math.max(1, (params.max_results as number) || 10));
+
+      try {
+        const posts = await searchRedditApify(params.query as string, token, maxResults);
+        if (posts.length === 0) {
+          return { success: true, message: 'No Reddit posts found', data: { tweets: [] } };
+        }
+        return { success: true, message: `Found ${posts.length} Reddit posts`, data: { tweets: posts } };
+      } catch (e) {
+        return { success: false, error: `Reddit search failed: ${(e as Error).message}` };
+      }
+    },
+  },
+  {
+    name: 'tweets.draft_reply',
+    description: 'Set or update the draft reply for a post in the currently open .social.json file. The reply text and optional images will appear in the reply box on the post card. Identify the post by index or URL.',
+    scope: 'editor',
+    editorFilePatterns: ['*.social.json'],
+    inputSchema: {
+      type: 'object',
+      properties: {
+        index: { type: 'number', description: 'Index of the post to reply to (0-based)' },
+        url: { type: 'string', description: 'URL of the post to reply to' },
         reply: { type: 'string', description: 'The reply text (max 280 characters)' },
         images: { type: 'array', description: 'Array of image URLs to attach to the reply (max 4)', items: { type: 'string' } },
       },
@@ -287,38 +430,41 @@ export const aiTools: ExtensionAITool[] = [
         return { success: false, error: 'No tweet file is open' };
       }
       if (params.index == null && !params.url) {
-        return { success: false, error: 'Provide either index or url to identify the tweet' };
+        return { success: false, error: 'Provide either index or url to identify the post' };
       }
       try {
         const content = await context.extensionContext.services.filesystem.readFile(context.activeFilePath);
         const data = JSON.parse(content);
-        if (!data.tweets || !Array.isArray(data.tweets)) {
-          return { success: false, error: 'No tweets array in file' };
+        const posts = data.posts || data.tweets;
+        if (!posts || !Array.isArray(posts)) {
+          return { success: false, error: 'No posts array in file' };
         }
 
         let targetIndex: number;
         if (params.index != null) {
           targetIndex = params.index as number;
         } else {
-          targetIndex = data.tweets.findIndex((t: any) => t.url === params.url);
+          targetIndex = posts.findIndex((t: any) => t.url === params.url);
           if (targetIndex === -1) {
-            return { success: false, error: `No tweet found with URL: ${params.url}` };
+            return { success: false, error: `No post found with URL: ${params.url}` };
           }
         }
 
-        if (targetIndex < 0 || targetIndex >= data.tweets.length) {
-          return { success: false, error: `Index ${targetIndex} out of range (0-${data.tweets.length - 1})` };
+        if (targetIndex < 0 || targetIndex >= posts.length) {
+          return { success: false, error: `Index ${targetIndex} out of range (0-${posts.length - 1})` };
         }
 
         const reply = params.reply as string;
-        data.tweets[targetIndex].reply = reply;
+        posts[targetIndex].reply = reply;
 
         const images = params.images as string[] | undefined;
         if (images && images.length > 0) {
-          data.tweets[targetIndex].replyMedia = images.slice(0, 4);
+          posts[targetIndex].replyMedia = images.slice(0, 4);
         } else {
-          delete data.tweets[targetIndex].replyMedia;
+          delete posts[targetIndex].replyMedia;
         }
+        data.posts = posts;
+        delete data.tweets;
 
         await context.extensionContext.services.filesystem.writeFile(
           context.activeFilePath,
@@ -327,12 +473,12 @@ export const aiTools: ExtensionAITool[] = [
 
         return {
           success: true,
-          message: `Draft reply set for tweet at index ${targetIndex} (${reply.length}/280 chars${images ? `, ${Math.min(images.length, 4)} images` : ''})`,
+          message: `Draft reply set for post at index ${targetIndex} (${reply.length}/280 chars${images ? `, ${Math.min(images.length, 4)} images` : ''})`,
           data: {
             index: targetIndex,
-            tweetAuthor: data.tweets[targetIndex].author?.handle || 'unknown',
+            postAuthor: posts[targetIndex].author?.handle || 'unknown',
             reply,
-            images: data.tweets[targetIndex].replyMedia,
+            images: posts[targetIndex].replyMedia,
           },
         };
       } catch (e) {

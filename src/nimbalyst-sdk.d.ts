@@ -116,6 +116,18 @@ declare module '@nimbalyst/extension-sdk' {
     description?: string;
   }
 
+  export interface SettingsPanelProps {
+    storage: ExtensionStorage;
+    theme: string;
+  }
+
+  export interface PanelHostProps {
+    host: {
+      readonly storage: ExtensionStorage;
+      readonly theme: string;
+    };
+  }
+
   export interface ExtensionAITool {
     name: string;
     description: string;
