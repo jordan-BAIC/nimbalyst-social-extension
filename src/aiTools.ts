@@ -1,46 +1,7 @@
 import type { ExtensionAITool } from '@nimbalyst/extension-sdk';
 import { getApifyToken } from './tokenStore';
-
-// --- Apify helpers ---
-
-async function runApifyActor(actorId: string, input: Record<string, any>, token: string): Promise<any[]> {
-  // Start actor run and wait for it to finish (up to 120s)
-  const runRes = await fetch(
-    `https://api.apify.com/v2/acts/${actorId}/runs?waitForFinish=120`,
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(input),
-    }
-  );
-
-  if (!runRes.ok) {
-    const body = await runRes.text();
-    throw new Error(`Apify actor ${actorId} failed to start: ${runRes.status} ${body}`);
-  }
-
-  const run = await runRes.json();
-  const { data: runData } = run;
-
-  if (runData.status !== 'SUCCEEDED') {
-    throw new Error(`Apify actor ${actorId} run status: ${runData.status}`);
-  }
-
-  // Fetch results from dataset
-  const datasetRes = await fetch(
-    `https://api.apify.com/v2/datasets/${runData.defaultDatasetId}/items?format=json`,
-    { headers: { Authorization: `Bearer ${token}` } }
-  );
-
-  if (!datasetRes.ok) {
-    throw new Error(`Failed to fetch Apify results: ${datasetRes.status}`);
-  }
-
-  return datasetRes.json();
-}
+import { runApifyActor } from './apifyClient';
+import { xquikTools } from './xquikTools';
 
 // --- Platform-specific search functions ---
 
@@ -147,6 +108,7 @@ async function searchRedditApify(query: string, token: string, maxResults: numbe
 // --- AI Tool definitions ---
 
 export const aiTools: ExtensionAITool[] = [
+  ...xquikTools,
   {
     name: 'tweets.list_tweets',
     description: 'List all posts in the currently open .social.json file. Returns a summary of each post including author, content preview, platform, and URL.',
@@ -226,8 +188,8 @@ export const aiTools: ExtensionAITool[] = [
           post.author = {
             name: params.author_name || params.author_handle,
             handle: params.author_handle || params.author_name,
-            ...(params.author_avatar && { avatar: params.author_avatar }),
           };
+          if (params.author_avatar) post.author.avatar = params.author_avatar;
         }
 
         if (params.timestamp) post.timestamp = params.timestamp;
