@@ -41,12 +41,17 @@ Files matching `*.social.json` are rendered by this extension. The schema is def
 All search tools use Apify and require an Apify API token configured in extension settings (`apifyToken`).
 
 - `tweets.search` — Search Twitter/X via Apify. Use `from:username` to search by user.
+- `tweets.xquik_tweets`: Run any Xquik tweet, timeline, list, conversation, or engagement mode.
+- `tweets.xquik_followers`: Run Xquik public relation, list, community, or overlap collection.
 - `tweets.search_linkedin` — Search LinkedIn posts via Apify.
 - `tweets.search_reddit` — Search Reddit posts via Apify.
 - `tweets.add_tweet` — Add a post to the open `.social.json` file (params: `url`, `content`, `platform`, `author_name`, `author_handle`, `author_avatar`, `timestamp`, `likes`, `retweets`, `replies`, `views`)
 - `tweets.remove_tweet` — Remove a post by `index` or `url`
 - `tweets.list_tweets` — List all posts in the open file
 - `tweets.draft_reply` — Set a draft reply on a post by `index` or `url` (params: `reply`, `images`)
+
+Both Xquik tools require explicit paid-run approval, `max_results`, and
+`max_total_charge_usd`. They are additive and do not replace `tweets.search`.
 
 ## Building
 

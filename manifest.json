@@ -35,6 +35,8 @@
       "tweets.remove_tweet",
       "tweets.list_tweets",
       "tweets.search",
+      "tweets.xquik_tweets",
+      "tweets.xquik_followers",
       "tweets.search_linkedin",
       "tweets.search_reddit",
       "tweets.draft_reply"
